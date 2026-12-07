@@ -251,13 +251,15 @@ Execution requirements:
 Begin immediately and run the complete batch without requesting per-file approval.
 ```
 
-Set `[N]` to 10 the first time, not 100. That's what we did: we ran the loop against ten scripts first, caught a prompt-wording issue on the third one, and by the time we'd tuned it and re-run, we'd burned about $25 generating six usable videos. Video generation isn't cheap when you're iterating on the prompt, and a bad run of 100 costs a lot more to discover than a bad run of 10 does. Once the first ten look right, drop `[N]` and paste the instruction again for the rest.
+<Tip>
+  Set `[N]` to 10 the first time, not 100. That's what we did: we ran the loop against ten scripts first, caught a prompt-wording issue on the third one, and by the time we'd tuned it and re-run, we'd burned about $25 generating six usable videos. A bad run of 100 costs a lot more to discover than a bad run of 10 does. Once the first ten look right, drop `[N]` and paste the instruction again for the rest.
+</Tip>
 
-The one deliberate constraint worth calling out: bounded concurrency. Firing off all 100 generations at once sounds faster, but it walks straight into Veo's quota limits and most of the batch fails together. Three concurrent jobs with automatic backoff on quota errors is slower per-file but finishes the batch faster in practice, because it isn't spending most of its time retrying a wall of 429s.
+A few choices in that instruction are deliberate, not defaults:
 
-The retries, skip-existing check, and verification step also make the instruction safe to run more than once: if it dies partway through (quota exhausted, a bad connection), pasting the same instruction again picks up where it left off instead of regenerating and re-uploading everything from 001.
-
-It reads from Scripts and writes to Videos through the Reloops MCP server, so there is no manual upload step, and the closing report tells you exactly which files (if any) still need a rerun.
+* **Bounded concurrency.** Firing off all 100 generations at once sounds faster, but it walks straight into Veo's quota limits and most of the batch fails together. Three concurrent jobs with automatic backoff on quota errors is slower per-file but finishes the batch faster in practice, because it isn't spending most of its time retrying a wall of 429s.
+* **Safe to re-run.** The retries, skip-existing check, and verification step mean a dead-partway-through run (quota exhausted, a bad connection) isn't a problem — pasting the same instruction again picks up where it left off instead of regenerating and re-uploading everything from 001.
+* **No manual upload step.** It reads from Scripts and writes to Videos through the Reloops MCP server directly, and the closing report tells you exactly which files (if any) still need a rerun.
 
 ![The batch loop running: each script read from Reloops, a Veo prompt built, the clip generated and uploaded to the Videos folder](https://uploads.linear.app/918fc35d-479a-43f8-93f5-da6404a21b57/ae69c8e8-442e-42b9-9c32-82a5c767541e/4a65e9ea-d0c2-4dd6-880f-83f654e9226f?signature=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJwYXRoIjoiLzkxOGZjMzVkLTQ3OWEtNDNmOC05M2Y1LWRhNjQwNGEyMWI1Ny9hZTY5YzhlOC00NDJlLTQyYjktOWMzMi04MmE1Yzc2NzU0MWUvNGE2NWU5ZWEtZDBjMi00ZGQ2LTg4MGYtODNmNjU0ZTkyMjZmIiwiaWF0IjoxNzg5MDgxMDIzLCJleHAiOjE3ODkwODEzMjN9.Z6GOrJtu_SCcHcEbEPSHI224ajguJMHtsDH1FigBiWQ)
 

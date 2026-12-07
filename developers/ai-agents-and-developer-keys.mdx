@@ -48,9 +48,18 @@ Agents appear anywhere an asset can be assigned:
 
 Assigned agents can query their own queue through the API or CLI. Assets with **Needs review** are the normal handoff point for work an agent should pick up.
 
+## Apps connected with Reloops sign-in
+
+When someone connects an app such as Claude or ChatGPT to the [hosted MCP server](/developers/mcp-server#hosted-server), Reloops creates a developer key for that app instead of asking anyone to copy one. It shows up in **AI Agents & Developer Keys** named after the app, for example `Claude (connector)`, with the app as its provider.
+
+- Only owners and admins can approve a connection, the same rule as creating a key.
+- Each connection gets its own key, so you can see and revoke each app separately.
+- The raw secret is handed straight to the app and never shown in Reloops.
+- Comments, uploads and activity from the app are recorded under that key, like any other agent.
+
 ## Revoke or rotate a key
 
-Use **Revoke** in the agent registry when an integration is retired, a secret is exposed, or you want to rotate credentials. Revoking a key prevents future API calls from that secret. It does not delete comments, uploads, or activity history created by the agent.
+Use **Revoke** in the agent registry when an integration is retired, a secret is exposed, or you want to rotate credentials. Revoking a key prevents future API calls from that secret. For an app connected with Reloops sign-in, revoking its key disconnects the app; connect it again to give it a new key. It does not delete comments, uploads, or activity history created by the agent.
 
 ## What agent actions are recorded
 

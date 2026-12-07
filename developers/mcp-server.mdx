@@ -1,22 +1,120 @@
 ---
 title: "MCP Server"
 sidebarTitle: "MCP Server"
-description: "Connect Claude, Cursor, VS Code, Codex, Antigravity, or n8n to Reloops with the official MCP server, so any MCP-compatible agent can search, upload, review, and share directly."
+description: "Connect Claude, ChatGPT, Cursor, VS Code, Codex, Antigravity, or n8n to Reloops with the official MCP server, hosted or local, so any MCP-compatible agent can search, upload, review, and share directly."
 ---
 
 [`@reloops/mcp-server`](https://www.npmjs.com/package/@reloops/mcp-server) is an [MCP](https://modelcontextprotocol.io) server for Reloops. It wraps the same public API used by developer keys, so any MCP-compatible agent can list workspaces, search and upload assets, leave comments, manage versions, and create share links, all from a prompt.
 
-The server runs locally as a subprocess of your MCP client (stdio transport). Your API key stays on your machine and is only ever sent to `api.reloops.app`.
+You can use it two ways:
+
+- **Hosted (no install):** connect your client to `https://api.reloops.app/functions/v1/mcp`. Apps like Claude and ChatGPT sign you in to Reloops with OAuth, so you never copy a key. Start here.
+- **Local:** run `npx -y @reloops/mcp-server` as a subprocess of your MCP client (stdio transport). Use this when you want the agent to read and write files on your own machine.
+
+Both serve the same 33 tools.
 
 <Note>
   `@reloops/mcp-server` is in beta. Tool names and behavior may still change before a stable `1.0` release.
 </Note>
 
+## Hosted server
+
+The hosted server lives at:
+
+```text
+https://api.reloops.app/functions/v1/mcp
+```
+
+It speaks MCP over Streamable HTTP. Clients connect in one of two ways:
+
+- **Sign in with Reloops (OAuth).** Claude, ChatGPT and other apps with a connector screen open a Reloops sign-in page. You choose the organization to connect and click **Allow access**. No key to copy.
+- **A developer key in a header.** Clients that let you set headers, such as Claude Code, Cursor and VS Code, can send `Authorization: Bearer reloops_live_...` instead. See [Get a developer key](#get-a-developer-key).
+
+<Tabs>
+  <Tab title="Claude">
+    Works in claude.ai and the Claude desktop and mobile apps.
+
+    1. Open **Settings → Connectors** and click **Add custom connector**.
+    2. Name it `Reloops` and paste `https://api.reloops.app/functions/v1/mcp` as the URL.
+    3. Click **Connect**. Sign in to Reloops if asked, pick your organization and click **Allow access**.
+
+    On Team and Enterprise plans, an owner adds the connector once in the organization settings, then each person clicks **Connect**.
+  </Tab>
+  <Tab title="ChatGPT">
+    Custom connectors need developer mode, which ChatGPT offers on paid plans.
+
+    1. Turn on developer mode in ChatGPT's connector settings.
+    2. Create a connector with `https://api.reloops.app/functions/v1/mcp` as the server URL and OAuth as the authentication.
+    3. Sign in to Reloops when ChatGPT opens the sign-in page, pick your organization and click **Allow access**.
+  </Tab>
+  <Tab title="Claude Code">
+    With a developer key:
+
+    ```bash
+    claude mcp add --transport http reloops https://api.reloops.app/functions/v1/mcp \
+      --header "Authorization: Bearer your_key_here"
+    ```
+
+    Or leave out `--header`, run `/mcp` in Claude Code, pick `reloops` and choose **Authenticate** to sign in with Reloops in your browser.
+  </Tab>
+  <Tab title="Cursor">
+    ```json .cursor/mcp.json
+    {
+      "mcpServers": {
+        "reloops": {
+          "url": "https://api.reloops.app/functions/v1/mcp",
+          "headers": {
+            "Authorization": "Bearer your_key_here"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="VS Code">
+    ```json .vscode/mcp.json
+    {
+      "servers": {
+        "reloops": {
+          "type": "http",
+          "url": "https://api.reloops.app/functions/v1/mcp",
+          "headers": {
+            "Authorization": "Bearer your_key_here"
+          }
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### What you approve
+
+The sign-in page shows which app is asking and what it will be able to do. The app acts as you in the organization you pick: it can read and change projects, upload files, comment, share, and delete.
+
+- **Only owners and admins can connect apps**, the same people who can create developer keys. If you're a member, ask an owner or admin of your organization to connect it.
+- **Verified apps** (Claude, ChatGPT, VS Code and Cursor) show their logo and a **Verified** badge. Reloops checks where the app will send you back after sign-in, not the name the app gives itself.
+- **Apps on your computer**, such as the MCP Inspector, are labelled as local apps.
+- **Any other app is marked Unverified**, with its name in quotes and the website it will return to. Only click **Allow access** if you set that app up yourself.
+
+### Disconnect an app
+
+Every app you connect gets its own developer key named after it, for example `Claude (connector)`. It appears in **Manage Team → AI Agents & Developer Keys** next to your other keys. Click **Revoke** on that key and the app loses access on its next request. Comments and uploads it made stay in place.
+
+### Files on the hosted server
+
+The hosted server can't see your computer's files, so two tools work differently there:
+
+- `reloops_upload_asset` takes a public `source_url` that Reloops downloads for you, or the file itself as `content_base64` (with a `file_name`), up to 100 MiB. It doesn't accept `file_path`.
+- `reloops_download_asset` returns a download link instead of saving a file.
+
+To upload from or download to a folder on your machine, use the local server below.
+
 ## Get a developer key
 
-The server authenticates with a `reloops_live_...` developer key, the same kind used by the CLI and public API. Create one from **Manage Team → AI Agents & Developer Keys**. See [AI Agents and Developer Keys](/developers/ai-agents-and-developer-keys#create-an-ai-agent) for the full walkthrough.
+Clients that connect with a header, and the local server, authenticate with a `reloops_live_...` developer key, the same kind used by the CLI and public API. Create one from **Manage Team → AI Agents & Developer Keys**. See [AI Agents and Developer Keys](/developers/ai-agents-and-developer-keys#create-an-ai-agent) for the full walkthrough.
 
-## Connect your client
+## Run it locally
 
 Every client runs the same command under the hood: `npx -y @reloops/mcp-server`, with `RELOOPS_API_KEY` set to your developer key. Pick your client below for the exact file and config.
 
@@ -133,7 +231,7 @@ After connecting, ask your agent something like *"List my Reloops workspaces"* o
 
 ## Configuration reference
 
-Environment variables the server reads, set under `env` in your client's config:
+Environment variables the local server reads, set under `env` in your client's config:
 
 <table>
   <colgroup>
@@ -192,8 +290,8 @@ Environment variables the server reads, set under `env` in your client's config:
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_delete_asset_stack</code></td><td>Delete an asset and every version stacked on it</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_bulk_move_assets</code></td><td>Move multiple asset stacks to another project (same workspace)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_bulk_copy_assets</code></td><td>Copy multiple asset stacks to another project (same workspace)</td></tr>
-    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_upload_asset</code></td><td>Upload a local file as a new asset or new version</td></tr>
-    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_download_asset</code></td><td>Download an asset's bytes to a local file</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_upload_asset</code></td><td>Upload a file as a new asset or new version (local: a file path; hosted: a public URL or base64)</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_download_asset</code></td><td>Download an asset (local: saves the file; hosted: returns a download link)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_comments</code></td><td>List an asset's review comments</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_comment</code></td><td>Leave a comment on an asset</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_share</code></td><td>Create a public share link for an asset or collection</td></tr>
@@ -219,17 +317,27 @@ Not yet covered: multipart upload for files over 512 MiB, comment editing/deleti
 ## Troubleshooting
 
 <AccordionGroup>
+  <Accordion title="The sign-in page says only owners and admins can connect">
+    Connecting an app creates a developer key for your organization, so it needs the same role as creating one. Ask an owner or admin to connect the app, or to change your role in **Manage Team**.
+  </Accordion>
+  <Accordion title="The app is marked Unverified">
+    Reloops marks every app it can't match to a known address as Unverified, including your own tools. That's expected for apps you set up yourself. If you didn't start the connection, or the return address isn't one you recognise, click **Cancel**.
+  </Accordion>
+  <Accordion title="The connector stopped working">
+    - Check the app's key is still listed in **Manage Team → AI Agents & Developer Keys**. If someone revoked it, connect the app again to get a new one.
+    - Make sure the URL is exactly `https://api.reloops.app/functions/v1/mcp`.
+  </Accordion>
   <Accordion title="Tools not appearing in your client">
     - Confirm the config file has valid JSON (or TOML for Codex CLI): a missing comma or brace stops the whole file from loading, not just the `reloops` entry.
     - Restart the client after editing its config. Most clients only read MCP config on startup.
     - Run `npx -y @reloops/mcp-server` directly in a terminal. If it hangs waiting on stdin without printing an error, the package installed and started correctly, the issue is in your client's config, not the server.
   </Accordion>
-  <Accordion title="Authentication or permission errors">
+  <Accordion title="Authentication or permission errors (local server)">
     - Confirm `RELOOPS_API_KEY` is set in the `env` block for your client, not just in your shell, most clients launch the server as a separate process that doesn't inherit your shell's environment.
     - Check the key hasn't been revoked: go to **Manage Team → AI Agents & Developer Keys** and confirm the agent is still listed.
     - Make sure the key is scoped to the workspace you're asking about. A developer key only sees what its organization can access.
   </Accordion>
-  <Accordion title="npx fails or can't find the package">
+  <Accordion title="npx fails or can't find the package (local server)">
     - Confirm Node.js is installed and `npx` is on your `PATH` (`npx --version` in a terminal).
     - The first run downloads the package fresh each time unless it's cached. If you're on a slow or restricted network, this can time out, try `npm install -g @reloops/mcp-server` and pointing `command` at the globally installed binary instead of `npx`.
   </Accordion>
