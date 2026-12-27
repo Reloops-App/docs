@@ -1,7 +1,7 @@
 ---
-title: "MCP Server"
+title: "MCP Server: Connect AI Agents"
 sidebarTitle: "MCP Server"
-description: "Connect Claude, ChatGPT, Cursor, VS Code, Codex, Antigravity, or n8n to Reloops with the official MCP server, hosted or local, so any MCP-compatible agent can search, upload, review, and share directly."
+description: "Connect Claude, ChatGPT, Cursor, VS Code and other AI agents to Reloops with the official MCP server, so they can search, upload, review, and share files."
 ---
 
 [`@reloops/mcp-server`](https://www.npmjs.com/package/@reloops/mcp-server) is an [MCP](https://modelcontextprotocol.io) server for Reloops. It wraps the same public API used by developer keys, so any MCP-compatible agent can list workspaces, search and upload assets, leave comments, manage versions, and create share links, all from a prompt.
@@ -251,12 +251,12 @@ Environment variables the local server reads, set under `env` in your client's c
     <tr>
       <td><code style={{whiteSpace: "nowrap"}}>RELOOPS_API_BASE_URL</code></td>
       <td>Override the API base URL, for a non-default (e.g. self-hosted or staging) environment</td>
-      <td>No, defaults to <code>https://api.reloops.app/functions/v1</code></td>
+      <td>No, defaults to `https://api.reloops.app/functions/v1`</td>
     </tr>
     <tr>
       <td><code style={{whiteSpace: "nowrap"}}>RELOOPS_MEDIA_BASE_URL</code></td>
       <td>Override the media/download base URL</td>
-      <td>No, defaults to <code>https://media.reloops.app</code></td>
+      <td>No, defaults to `https://media.reloops.app`</td>
     </tr>
   </tbody>
 </table>

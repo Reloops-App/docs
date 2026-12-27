@@ -29,7 +29,7 @@
         {
           "anchor": "Reloops App",
           "icon": "arrow-up-right",
-          "href": "https://reloops.app"
+          "href": "https://www.reloops.app"
         }
       ]
     },
@@ -43,6 +43,73 @@
           "introduction",
           "onboarding/product-walkthrough",
           "onboarding/getting-started"
+        ]
+      },
+      {
+        "group": "Questions",
+        "icon": "circle-question-mark",
+        "pages": [
+          {
+            "group": "Plans and billing",
+            "pages": [
+              "questions/how-much-does-reloops-cost",
+              "questions/how-does-the-free-trial-work",
+              "questions/which-plan-should-i-choose",
+              "questions/is-there-a-free-plan",
+              "questions/how-much-storage-do-i-get",
+              "questions/how-do-i-cancel"
+            ]
+          },
+          {
+            "group": "Clients and sharing",
+            "pages": [
+              "questions/do-clients-need-an-account",
+              "questions/what-can-clients-do-with-a-link",
+              "questions/how-do-i-share-a-whole-project",
+              "questions/how-do-i-password-protect-a-link",
+              "questions/can-i-stop-clients-downloading-files",
+              "questions/can-clients-upload-files",
+              "questions/how-do-i-turn-off-a-share-link"
+            ]
+          },
+          {
+            "group": "Reviewing work",
+            "pages": [
+              "questions/how-do-i-review-a-live-website",
+              "questions/why-wont-my-website-open",
+              "questions/can-i-review-html5-banners",
+              "questions/are-video-comments-frame-accurate",
+              "questions/can-i-draw-on-a-file",
+              "questions/how-do-i-check-social-media-safe-zones"
+            ]
+          },
+          {
+            "group": "Files",
+            "pages": [
+              "questions/what-is-the-largest-file-i-can-upload",
+              "questions/can-i-review-photoshop-or-office-files",
+              "questions/can-i-recover-a-deleted-file",
+              "questions/can-i-move-a-project-to-another-workspace"
+            ]
+          },
+          {
+            "group": "AI and integrations",
+            "pages": [
+              "questions/does-reloops-work-with-claude-and-chatgpt",
+              "questions/does-reloops-train-ai-on-my-files",
+              "questions/what-happens-when-ai-credits-run-out",
+              "questions/which-tools-does-reloops-connect-to"
+            ]
+          },
+          {
+            "group": "Team and security",
+            "pages": [
+              "questions/what-can-each-team-role-do",
+              "questions/where-are-my-files-stored",
+              "questions/does-reloops-have-sso-or-soc-2",
+              "questions/how-does-the-creator-program-work"
+            ]
+          }
         ]
       },
       {
@@ -136,7 +203,7 @@
     "primary": {
       "type": "button",
       "label": "Open App",
-      "href": "https://reloops.app"
+      "href": "https://www.reloops.app"
     }
   },
   "footer": {
