@@ -57,6 +57,10 @@ When someone connects an app such as Claude or ChatGPT to the [hosted MCP server
 - The raw secret is handed straight to the app and never shown in Reloops.
 - Comments, uploads and activity from the app are recorded under that key, like any other agent.
 
+## Read-only access
+
+To let an app read files and feedback without changing anything, connect it to the [read-only address](/questions/how-do-i-limit-what-an-ai-agent-can-do). The limit belongs to that address, so a developer key can still make changes anywhere else it is used.
+
 ## Revoke or rotate a key
 
 Use **Revoke** in the agent registry when an integration is retired, a secret is exposed, or you want to rotate credentials. Revoking a key prevents future API calls from that secret. For an app connected with Reloops sign-in, revoking its key disconnects the app; connect it again to give it a new key. It does not delete comments, uploads, or activity history created by the agent.

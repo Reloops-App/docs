@@ -97,6 +97,8 @@
             "group": "AI and integrations",
             "pages": [
               "questions/does-reloops-work-with-claude-and-chatgpt",
+              "questions/can-an-ai-agent-see-client-feedback",
+              "questions/how-do-i-limit-what-an-ai-agent-can-do",
               "questions/does-reloops-train-ai-on-my-files",
               "questions/what-happens-when-ai-credits-run-out",
               "questions/which-tools-does-reloops-connect-to"

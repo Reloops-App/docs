@@ -1,0 +1,40 @@
+---
+title: "How do I limit what an AI agent can do?"
+sidebarTitle: "Limit an AI agent"
+description: "Connect it to the read-only address, so it can read files and feedback but can't change anything. Revoke its key at any time to disconnect it."
+---
+
+Connect it to the read-only address instead of the normal one:
+
+```text
+https://api.reloops.app/functions/v1/mcp/readonly
+```
+
+| The agent can | Normal address | Read-only address |
+| --- | --- | --- |
+| Read files, comments and frames | Yes | Yes |
+| Search and count feedback | Yes | Yes |
+| Comment, reply and mark notes completed | Yes | No |
+| Upload files and new versions | Yes | No |
+| Create and turn off share links | Yes | No |
+| Move, change and delete files | Yes | No |
+
+The limit belongs to the address, not to the key behind it. If you connect with a developer key, keep that key private.
+
+## Who can connect an agent
+
+Only owners and admins of your organization. The sign-in page shows which app is asking and which organization it will reach.
+
+## Disconnect an agent
+
+1. Open **Manage Team** and go to **AI Agents & Developer Keys**.
+2. Find the key named after the app, for example `Claude (connector)`.
+3. Click **Revoke**. The app loses access on its next request.
+
+Comments and files the agent added stay in place.
+
+## Related
+
+- [MCP Server](/developers/mcp-server)
+- [AI Agents & Keys](/developers/ai-agents-and-developer-keys)
+- [Can an AI agent see my client's feedback?](/questions/can-an-ai-agent-see-client-feedback)

@@ -1,0 +1,43 @@
+---
+title: "Can an AI agent see my client's feedback?"
+sidebarTitle: "Can AI see feedback?"
+description: "Yes. A connected agent reads each comment, sees the exact frame with the drawing on it, replies, and marks the note completed when the work is done."
+---
+
+Yes. Connect Claude, ChatGPT, Cursor or your own agent, and it can read each comment and see the exact picture your client was looking at, with their drawing on it.
+
+<Frame caption="A client draws on a video, the agent receives that frame, and the finished note is crossed off.">
+  <video controls muted playsInline preload="metadata" poster="/images/ai-agent-feedback.webp" style={{ width: "100%", borderRadius: "8px" }}>
+    <source src="/videos/ai-agent-feedback.mp4" type="video/mp4" />
+  </video>
+</Frame>
+
+## What the agent gets
+
+| File | Picture | Details |
+| --- | --- | --- |
+| Video | The exact frame, with the drawing | The time, and where the drawing is |
+| PDF | The page, with the drawing | The page number |
+| Image, including HEIC, RAW and SVG | The image, with the drawing | Where the drawing is |
+| Live website | The part of the page saved with the comment, if there is one | The page address, the element and its text |
+| Audio | None | The time |
+
+It also gets the author, the version, the replies, and whether the note is open or completed.
+
+## Work through the notes
+
+Ask in your own words, for example:
+
+> Go through the open comments on the spring launch. Look at the frame for each one, make the change, reply with what you did and mark it completed.
+
+Your agent makes the change in its own tools. Reloops doesn't edit your files. When the agent uploads the new version, your client sees it, along with the reply and the completed note.
+
+## What it can't do
+
+An agent can mark anyone's note completed, but it can only edit comments it wrote. It can't delete comments.
+
+## Related
+
+- [Connect an AI agent](/developers/mcp-server)
+- [Limit what an agent can do](/questions/how-do-i-limit-what-an-ai-agent-can-do)
+- [See examples on our website](https://www.reloops.app/ai-agents)
