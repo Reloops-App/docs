@@ -11,7 +11,7 @@ You can use it two ways:
 - **Hosted (no install):** connect your client to `https://api.reloops.app/functions/v1/mcp`. Apps like Claude and ChatGPT sign you in to Reloops with OAuth, so you never copy a key. Start here.
 - **Local:** run `npx -y @reloops/mcp-server` as a subprocess of your MCP client (stdio transport). Use this when you want the agent to read and write files on your own machine.
 
-Both serve the same 33 tools.
+Both serve the same 46 tools.
 
 <Note>
   `@reloops/mcp-server` is in beta. Tool names and behavior may still change before a stable `1.0` release.
@@ -108,7 +108,19 @@ The hosted server can't see your computer's files, so two tools work differently
 - `reloops_upload_asset` takes a public `source_url` that Reloops downloads for you, or the file itself as `content_base64` (with a `file_name`), up to 100 MiB. It doesn't accept `file_path`.
 - `reloops_download_asset` returns a download link instead of saving a file.
 
-To upload from or download to a folder on your machine, use the local server below.
+If your agent can run shell commands, as Claude Code can, `reloops_start_upload` gives it a one-time command that sends a file from your computer, up to 512 MiB. `reloops_complete_upload` then adds it to Reloops.
+
+To download to a folder on your machine, use the local server below.
+
+### Read-only address
+
+To let an app read your work without changing anything, connect it to this address instead:
+
+```text
+https://api.reloops.app/functions/v1/mcp/readonly
+```
+
+It serves only the 22 tools that read. The app can list files, read feedback and see frames, but it can't comment, upload, share or delete. The limit applies to this address, not to the key behind it, so keep the key private.
 
 ## Get a developer key
 
@@ -261,9 +273,24 @@ Environment variables the local server reads, set under `env` in your client's c
   </tbody>
 </table>
 
+## Work through review feedback
+
+An agent gets the full context of a comment, not only its text:
+
+- **When:** the timestamp or time range on video and audio, or the page of a PDF.
+- **Where:** a description of the drawing, such as "red box, from 40% to 80% across". On a live website comment, the page address and the element.
+- **What it looks like:** `reloops_get_frame` returns the picture itself, with the reviewer's drawing on it. It works for video, images (including HEIC, RAW and SVG), PDFs and website comments that have a saved capture. Audio has no picture, so the agent gets the timestamp only.
+- **Who and which version:** the author, the version number, the replies, and whether it is open or completed.
+
+When the work is done, the agent can reply and mark the comment as completed, and your team sees that in Reloops straight away. It can reopen a comment too. It can edit only comments it wrote itself.
+
+Try a prompt like this:
+
+> Go through the open feedback on the Spring launch project. Look at the frame for each comment, make the change, reply with what you did, and mark it as completed.
+
 ## Available tools
 
-<Accordion title="33 tools across workspaces, projects, assets, versions, comments, shares, and collections">
+<Accordion title="46 tools across workspaces, projects, assets, versions, comments, shares, and collections">
 
 <div style={{overflowX: "auto"}}>
 <table style={{width: "max-content", minWidth: "100%"}}>
@@ -273,6 +300,8 @@ Environment variables the local server reads, set under `env` in your client's c
   <tbody>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_workspaces</code></td><td>List workspaces the API key can access</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_workspace</code></td><td>Create a new workspace</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_members</code></td><td>List teammates by name and role, for assigning and mentioning</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_access</code></td><td>Show which organization and workspaces this connection can reach</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_projects</code></td><td>List projects, optionally scoped to a workspace</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_project</code></td><td>Create a project in a workspace</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_project_tree</code></td><td>Get a project's full folder/asset tree</td></tr>
@@ -280,20 +309,31 @@ Environment variables the local server reads, set under `env` in your client's c
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_folders</code></td><td>List a project's top-level folders</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_folder</code></td><td>Create a folder in a project</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_delete_folder</code></td><td>Delete a folder and everything inside it</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_update_folder</code></td><td>Rename a folder or move it inside the project</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_bulk_move_folders</code></td><td>Move multiple folders to another project (same workspace)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_assets</code></td><td>List assets by project, or list/search (keyword or semantic) by workspace</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_asset</code></td><td>Get one asset's full details</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_update_asset</code></td><td>Update an asset's status, metadata, folder, or assignment</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_asset_versions</code></td><td>List every version in an asset's stack</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_stack_asset_version</code></td><td>Attach a standalone asset as a new version of another</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_reorder_versions</code></td><td>Reorder a version stack, or split a version into its own file</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_delete_asset</code></td><td>Delete a single asset/version</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_delete_asset_stack</code></td><td>Delete an asset and every version stacked on it</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_bulk_move_assets</code></td><td>Move multiple asset stacks to another project (same workspace)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_bulk_copy_assets</code></td><td>Copy multiple asset stacks to another project (same workspace)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_upload_asset</code></td><td>Upload a file as a new asset or new version (local: a file path; hosted: a public URL or base64)</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_download_asset</code></td><td>Download an asset (local: saves the file; hosted: returns a download link)</td></tr>
-    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_comments</code></td><td>List an asset's review comments</td></tr>
-    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_comment</code></td><td>Leave a comment on an asset</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_start_upload</code></td><td>Get a one-time upload command for a file on your computer, for agents that can run shell commands</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_complete_upload</code></td><td>Finish that upload and create the file or new version</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_processing_status</code></td><td>Check whether a file's preview and other processing is done</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_comments</code></td><td>List a file's review comments with their timestamp, author, drawing description, page or website element, and open or completed state</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_comment</code></td><td>Leave a comment, with an optional timestamp, PDF page, reply, @mention, or drawing (box, arrow, line, freehand)</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_comment</code></td><td>Get one comment with its replies and full context</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_get_frame</code></td><td>See the exact video frame, PDF page, image or website capture a comment is about, with the reviewer's drawing on it</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_update_comment</code></td><td>Mark feedback as completed, reopen it, mark a website comment as fixed, or edit the agent's own comment</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_feedback</code></td><td>List feedback across a workspace, project, folder or file, filtered by state, date or text</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_feedback_stats</code></td><td>Count open and completed feedback by file, version and author</td></tr>
+    <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_search</code></td><td>Search projects, folders, files and feedback at once</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_create_share</code></td><td>Create a public share link for an asset or collection</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_list_shares</code></td><td>List existing share links</td></tr>
     <tr><td><code style={{whiteSpace: "nowrap"}}>reloops_revoke_share</code></td><td>Revoke a share link</td></tr>
@@ -310,7 +350,7 @@ Environment variables the local server reads, set under `env` in your client's c
 
 Semantic search (`reloops_list_assets` with `semantic: true`) currently falls back to Reloops' text-search behavior on the public API rather than true embedding search, that's Reloops' backend behavior, not a limitation of this tool.
 
-Not yet covered: multipart upload for files over 512 MiB, comment editing/deletion.
+Not yet covered: multipart upload for files over 512 MiB, comment deletion.
 
 </Accordion>
 
